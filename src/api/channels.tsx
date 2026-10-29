@@ -1,3 +1,4 @@
+import { Badge } from '@mui/material';
 import {
   useQuery,
   UseQueryOptions,
@@ -11,6 +12,7 @@ import {
   FullScalarChannelMetadata,
   isChannelMetadataFloatImage,
   isChannelMetadataImage,
+  isChannelMetadataImageSeries,
   isChannelMetadataScalar,
   isChannelMetadataString,
   isChannelMetadataVector,
@@ -245,6 +247,48 @@ export const constructColumnDefs = (
                   );
                 }}
               />
+            );
+          }
+          case isChannelMetadataImageSeries(channel): {
+            const metadata: ChannelMetadata | undefined = (
+              row.original as RecordRow
+            )['channelMetadata'][channel.systemName];
+            const bitDepth =
+              metadata?.channel_dtype === 'image_series'
+                ? metadata.bit_depth
+                : undefined;
+            const { thumbnail, frames } = getValue<{
+              thumbnail: string;
+              frames: number;
+            }>();
+            return (
+              <Badge
+                badgeContent={frames}
+                max={Infinity}
+                color="primary"
+                sx={(theme) => ({
+                  mr: 4,
+                  mt: 1.5,
+                  '& .MuiBadge-badge': {
+                    border: `2px solid ${theme.palette.background.paper}`,
+                  },
+                })}
+              >
+                <Base64ImageThumbnail
+                  base64Data={thumbnail}
+                  alt={`${channel.name ?? channel.systemName} ${channel.type} for timestamp ${row.getValue(timeChannelName)}`}
+                  onClick={() => {
+                    dispatch(
+                      openImageWindow({
+                        recordId: (row.original as RecordRow)['_id'],
+                        bitDepth: bitDepth,
+                        channelName: channel.systemName,
+                        frameCount: frames,
+                      })
+                    );
+                  }}
+                />
+              </Badge>
             );
           }
           case isChannelMetadataVector(channel): {

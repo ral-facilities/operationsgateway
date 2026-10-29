@@ -1,10 +1,35 @@
-import { Backdrop, CircularProgress, Grid2 as Grid } from '@mui/material';
+import NavigateBefore from '@mui/icons-material/NavigateBefore';
+import NavigateNext from '@mui/icons-material/NavigateNext';
+import SkipNext from '@mui/icons-material/SkipNext';
+import SkipPrevious from '@mui/icons-material/SkipPrevious';
+
+import {
+  Backdrop,
+  ButtonGroup,
+  CircularProgress,
+  FormControl,
+  Grid2 as Grid,
+  IconButton,
+  InputLabel,
+  MenuItem,
+  Select,
+  Typography,
+} from '@mui/material';
 import React from 'react';
-import { useFloatImage, useImage, useImageCrosshair } from '../api/images';
+import {
+  useFloatImage,
+  useImage,
+  useImageCrosshair,
+  useImageSeriesCrosshair,
+  useImageSeriesFrame,
+} from '../api/images';
 import { useAppDispatch } from '../state/hooks';
 import { WindowConfigType, updateWindow } from '../state/slices/windowSlice';
 import ThumbnailSelector from '../windows/thumbnailSelector.component';
-import { ImageButtons } from '../windows/windowButtons.component';
+import {
+  ImageButtons,
+  imageButtonsHeight,
+} from '../windows/windowButtons.component';
 import WindowPortal from '../windows/windowPortal.component';
 import ImageControlsPanel, {
   calculateUpperRangeFromBitDepth,
@@ -23,9 +48,13 @@ const ImageWindow = (props: ImageWindowProps) => {
   const { onClose, imageConfig, imageWindowRef } = props;
   const { channelName, recordId, title } = imageConfig;
 
-  // Type guard to check if imageConfig is of type 'image'
+  // Type guard to check if imageConfig is of type 'image' or 'image_series'
   const bitDepth =
-    imageConfig.type === 'image' ? imageConfig.bitDepth : undefined;
+    imageConfig.type === 'image' || imageConfig.type === 'image_series'
+      ? imageConfig.bitDepth
+      : undefined;
+  const frameIndex = 'frameIndex' in imageConfig ? imageConfig.frameIndex : 0;
+  const frameCount = 'frameCount' in imageConfig ? imageConfig.frameCount : 0;
 
   const dispatch = useAppDispatch();
 
@@ -61,17 +90,53 @@ const ImageWindow = (props: ImageWindowProps) => {
       imageConfig.type === 'float_image'
     );
 
-  // Set the values accordingly
-  const image = imageConfig.type === 'image' ? imageData : floatImageData;
-  const imageLoading =
-    imageConfig.type === 'image' ? imageLoadingStatus : floatImageLoadingStatus;
+  const { data: imageSeriesData, isLoading: imageSeriesLoadingStatus } =
+    useImageSeriesFrame(
+      recordId,
+      channelName,
+      frameIndex,
+      imageConfig.type === 'image_series',
+      {
+        colourMap: colourMap,
+        lowerLevel: lowerLevel,
+        upperLevel: upperLevel,
+      },
+      bitDepth
+    );
 
-  const { data: crosshairData } = useImageCrosshair(
+  // Set the values accordingly
+  const image =
+    imageConfig.type === 'image'
+      ? imageData
+      : imageConfig.type === 'float_image'
+        ? floatImageData
+        : imageSeriesData;
+  const imageLoading =
+    imageConfig.type === 'image'
+      ? imageLoadingStatus
+      : imageConfig.type === 'float_image'
+        ? floatImageLoadingStatus
+        : imageSeriesLoadingStatus;
+
+  const { data: imageCrosshairData } = useImageCrosshair(
     recordId,
     channelName,
     crosshair,
     crosshairsMode && imageConfig.type === 'image'
   );
+
+  const { data: imageSeriesCrosshairData } = useImageSeriesCrosshair(
+    recordId,
+    channelName,
+    frameIndex,
+    crosshair,
+    crosshairsMode && imageConfig.type === 'image_series'
+  );
+
+  const crosshairData =
+    imageConfig.type === 'image'
+      ? imageCrosshairData
+      : imageSeriesCrosshairData;
 
   React.useEffect(() => {
     if (crosshairsMode && crosshairData && typeof crosshair === 'undefined') {
@@ -104,17 +169,32 @@ const ImageWindow = (props: ImageWindowProps) => {
   }, []);
 
   const updateImageConfig = React.useCallback(
-    (newRecordId?: string, newBitDepth?: number) => {
+    (
+      newRecordId?: string,
+      newBitDepth?: number,
+      newFrameIndex?: number,
+      newFrameCount?: number
+    ) => {
       const configToSave: WindowConfigType = {
         // ensures that whenever we save the plot, it won't open up a new window
         // if we always set open to true, a "new" plot config will be saved, with open = true
         // this would open up a new window, which we don't want
         ...imageConfig,
-        ...(newRecordId
+        ...(typeof newRecordId !== 'undefined'
           ? {
               recordId: newRecordId,
               title: `Image ${imageConfig.channelName} ${newRecordId}`,
               bitDepth: newBitDepth,
+            }
+          : {}),
+        ...(typeof newFrameCount !== 'undefined'
+          ? {
+              frameCount: newFrameCount,
+            }
+          : {}),
+        ...(typeof newFrameIndex !== 'undefined'
+          ? {
+              frameIndex: newFrameIndex,
             }
           : {}),
       };
@@ -172,8 +252,95 @@ const ImageWindow = (props: ImageWindowProps) => {
           size="auto"
           spacing={1}
         >
-          <Grid container justifyContent="flex-end" wrap="nowrap" mt={1}>
-            <ImageButtons data={image} title={title} resetView={resetView} />
+          <Grid
+            container
+            justifyContent={
+              imageConfig.type === 'image_series' ? 'space-between' : 'flex-end'
+            }
+            direction="row"
+            mt={1}
+          >
+            {imageConfig.type === 'image_series' && (
+              <Grid>
+                <ButtonGroup
+                  variant="contained"
+                  sx={{ maxHeight: imageButtonsHeight }}
+                  size="small"
+                >
+                  <IconButton
+                    onClick={() => updateImageConfig(undefined, undefined, 0)}
+                    disabled={frameIndex === 0}
+                    size="small"
+                  >
+                    <SkipPrevious fontSize="small" />
+                  </IconButton>
+                  <IconButton
+                    onClick={() =>
+                      updateImageConfig(undefined, undefined, frameIndex - 1)
+                    }
+                    disabled={frameIndex === 0}
+                    size="small"
+                  >
+                    <NavigateBefore fontSize="small" />
+                  </IconButton>
+                  <Typography
+                    sx={{ mt: 0.4 }}
+                  >{`Frame ${frameIndex + 1} of ${frameCount}`}</Typography>
+                  <FormControl
+                    sx={{
+                      ml: 0.5,
+                      minWidth: 90,
+                    }}
+                  >
+                    <InputLabel id="frame-select-label">Go to frame</InputLabel>
+                    <Select
+                      labelId="frame-select-label"
+                      value={frameIndex}
+                      label="Go to frame"
+                      autoWidth
+                      sx={{
+                        ml: 0.5,
+                        maxHeight: imageButtonsHeight,
+                      }}
+                      onChange={(e) =>
+                        updateImageConfig(
+                          undefined,
+                          undefined,
+                          e.target.value as number
+                        )
+                      }
+                    >
+                      {Array.from(Array(frameCount).keys()).map((frame) => (
+                        <MenuItem key={frame} value={frame}>
+                          {frame + 1}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                  <IconButton
+                    onClick={() =>
+                      updateImageConfig(undefined, undefined, frameIndex + 1)
+                    }
+                    disabled={frameIndex === frameCount - 1}
+                    size="small"
+                  >
+                    <NavigateNext fontSize="small" />
+                  </IconButton>
+                  <IconButton
+                    onClick={() =>
+                      updateImageConfig(undefined, undefined, frameCount - 1)
+                    }
+                    disabled={frameIndex === frameCount - 1}
+                    size="small"
+                  >
+                    <SkipNext fontSize="small" />
+                  </IconButton>
+                </ButtonGroup>
+              </Grid>
+            )}
+            <Grid container alignSelf="center" wrap="nowrap">
+              <ImageButtons data={image} title={title} resetView={resetView} />
+            </Grid>
           </Grid>
           <Grid
             container

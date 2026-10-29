@@ -9,6 +9,7 @@ import {
   DateRangetoShotnumConverter,
   isChannelFloatImage,
   isChannelImage,
+  isChannelImageSeries,
   isChannelScalar,
   isChannelString,
   isChannelVector,
@@ -264,6 +265,11 @@ export const useRecordsPaginated = (): UseQueryResult<
               isChannelVector(channel)
             ) {
               channelData = channel.thumbnail;
+            } else if (isChannelImageSeries(channel)) {
+              channelData = {
+                thumbnail: channel.thumbnail,
+                frames: channel.shape[0],
+              };
             }
 
             recordRow[key] = channelData;

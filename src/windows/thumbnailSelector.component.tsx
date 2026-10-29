@@ -1,4 +1,5 @@
 import {
+  Badge,
   Grid2 as Grid,
   List,
   ListItemButton,
@@ -10,6 +11,7 @@ import { useRecordCount, useThumbnails } from '../api/records';
 import {
   isChannelFloatImage,
   isChannelImage,
+  isChannelImageSeries,
   isChannelVector,
   isChannelWaveform,
 } from '../app.types';
@@ -26,7 +28,11 @@ import {
 interface ThumbnailSelectorProps {
   channelName: string;
   recordId: string;
-  changeWindowConfig: (recordId: string, bitDepth?: number) => void;
+  changeWindowConfig: (
+    recordId: string,
+    bitDepth?: number,
+    frameCount?: number
+  ) => void;
 }
 
 export const thumbnailSelectorWidth = 150;
@@ -67,16 +73,18 @@ const ThumbnailSelector = (props: ThumbnailSelectorProps) => {
 
             if (typeof channelData === 'undefined') return null;
             const bitDepth =
-              channelData.metadata &&
-              channelData.metadata.channel_dtype === 'image'
+              isChannelImage(channelData) || isChannelImageSeries(channelData)
                 ? channelData.metadata.bit_depth
                 : undefined;
+            const frameCount = isChannelImageSeries(channelData)
+              ? channelData.shape[0]
+              : undefined;
             return (
               <ListItemButton
                 key={thumbnailRecord._id}
                 selected={thumbnailRecord._id === recordId}
                 onClick={() =>
-                  changeWindowConfig(thumbnailRecord._id, bitDepth)
+                  changeWindowConfig(thumbnailRecord._id, bitDepth, frameCount)
                 }
               >
                 <Tooltip
@@ -87,21 +95,49 @@ const ThumbnailSelector = (props: ThumbnailSelectorProps) => {
                   enterDelay={200}
                   slotProps={{ popper: { disablePortal: true } }}
                 >
-                  <Base64ImageThumbnail
-                    base64Data={
-                      isChannelImage(channelData) ||
-                      isChannelFloatImage(channelData) ||
-                      isChannelWaveform(channelData) ||
-                      isChannelVector(channelData)
-                        ? channelData.thumbnail
-                        : undefined
-                    }
-                    // have to pass empty aria-label so tooltip title doesn't become the image accessible label
-                    // and instead it uses the alt text
-                    aria-label=""
-                    alt={`${channelName} ${channelData.metadata.channel_dtype} for timestamp ${thumbnailRecord.metadata.timestamp}`}
-                    style={{ margin: 'auto' }}
-                  />
+                  {isChannelImage(channelData) ||
+                  isChannelFloatImage(channelData) ||
+                  isChannelWaveform(channelData) ||
+                  isChannelVector(channelData) ? (
+                    <Base64ImageThumbnail
+                      base64Data={
+                        isChannelImage(channelData) ||
+                        isChannelFloatImage(channelData) ||
+                        isChannelWaveform(channelData) ||
+                        isChannelVector(channelData)
+                          ? channelData.thumbnail
+                          : undefined
+                      }
+                      // have to pass empty aria-label so tooltip title doesn't become the image accessible label
+                      // and instead it uses the alt text
+                      aria-label=""
+                      alt={`${channelName} ${channelData.metadata.channel_dtype} for timestamp ${thumbnailRecord.metadata.timestamp}`}
+                      style={{ margin: 'auto' }}
+                    />
+                  ) : isChannelImageSeries(channelData) ? (
+                    <Badge
+                      badgeContent={channelData.shape[0]}
+                      max={Infinity}
+                      color="primary"
+                      sx={(theme) => ({
+                        mt: 0.5,
+                        '& .MuiBadge-badge': {
+                          border: `2px solid ${theme.palette.background.paper}`,
+                        },
+                      })}
+                    >
+                      <Base64ImageThumbnail
+                        base64Data={channelData.thumbnail}
+                        // have to pass empty aria-label so tooltip title doesn't become the image accessible label
+                        // and instead it uses the alt text
+                        aria-label=""
+                        alt={`${channelName} ${channelData.metadata.channel_dtype} for timestamp ${thumbnailRecord.metadata.timestamp}`}
+                        style={{ margin: 'auto' }}
+                      />
+                    </Badge>
+                  ) : (
+                    <></>
+                  )}
                 </Tooltip>
               </ListItemButton>
             );
