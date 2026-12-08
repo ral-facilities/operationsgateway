@@ -40,7 +40,7 @@
     "react-router-dom": "7.18.4",
     "single-spa-react": "6.0.2",
     "typescript": "6.0.3",
-    "vite": "8.3.3",
+    "vite": "8.4.0",
     "zod": "^4.0.0"
   },
   "resolutions": {
