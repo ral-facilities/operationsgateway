@@ -106,6 +106,26 @@ describe('windowSlice', () => {
       });
     });
 
+    it('openImageWindow creates an image series with the default options', () => {
+      state = WindowReducer(
+        state,
+        openImageWindow({ recordId: '1', channelName: 'TEST', frameCount: 10 })
+      );
+      expect(state).toEqual({
+        [uuidCount]: {
+          id: `${uuidCount}`,
+          open: true,
+          type: 'image_series',
+          frameIndex: 0,
+          frameCount: 10,
+          recordId: '1',
+          channelName: 'TEST',
+          title: 'Image TEST 1',
+          ...DEFAULT_WINDOW_VARS,
+        } satisfies WindowConfigType,
+      });
+    });
+
     it('openVectorWindow creates a vector with the default options', () => {
       state = WindowReducer(
         state,

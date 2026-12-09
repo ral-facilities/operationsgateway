@@ -44,8 +44,10 @@ vi.mock('./imagePlot.component', async (importOriginal) => {
 
 describe('Image Window component', () => {
   let testImageConfig: WindowConfigType;
+  let user: ReturnType<typeof userEvent.setup>;
 
   beforeEach(() => {
+    user = userEvent.setup();
     testImageConfig = {
       id: '1',
       open: true,
@@ -77,6 +79,81 @@ describe('Image Window component', () => {
     expect(screen.getByTestId('mock-image-view')).toBeVisible();
   });
 
+  it('renders float image window correctly', () => {
+    testImageConfig.type = 'float_image';
+    createView();
+
+    expect(screen.getByTestId('mock-image-view')).toBeVisible();
+  });
+
+  it('renders image series window correctly', () => {
+    testImageConfig = {
+      ...testImageConfig,
+      channelName: 'Channel_EFGHIX',
+      recordId: '13',
+      type: 'image_series',
+      frameCount: 10,
+      frameIndex: 0,
+    };
+    createView();
+
+    expect(screen.getByTestId('mock-image-view')).toBeVisible();
+    expect(screen.getByText('Frame 1 of 10')).toBeVisible();
+  });
+
+  it('dispatches updateWindow with new frame when using the image series controls', async () => {
+    testImageConfig = {
+      ...testImageConfig,
+      channelName: 'Channel_EFGHIX',
+      type: 'image_series',
+      recordId: '13',
+      frameCount: 10,
+      frameIndex: 5,
+    };
+    const { store } = createView();
+
+    await user.click(screen.getByRole('button', { name: 'Next frame' }));
+    expect(store.getState().windows).toStrictEqual({
+      '1': {
+        ...testImageConfig,
+        frameIndex: 6,
+      },
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Go to last frame' }));
+    expect(store.getState().windows).toStrictEqual({
+      '1': {
+        ...testImageConfig,
+        frameIndex: 9,
+      },
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Previous frame' }));
+    expect(store.getState().windows).toStrictEqual({
+      '1': {
+        ...testImageConfig,
+        frameIndex: 4,
+      },
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Go to first frame' }));
+    expect(store.getState().windows).toStrictEqual({
+      '1': {
+        ...testImageConfig,
+        frameIndex: 0,
+      },
+    });
+
+    await user.click(screen.getByRole('combobox', { name: 'Go to frame' }));
+    await user.click(await screen.findByRole('option', { name: '2' }));
+    expect(store.getState().windows).toStrictEqual({
+      '1': {
+        ...testImageConfig,
+        frameIndex: 1,
+      },
+    });
+  });
+
   it('renders intensity plots correctly', async () => {
     const user = userEvent.setup();
     createView();
@@ -97,24 +174,30 @@ describe('Image Window component', () => {
 
   it('renders correctly while image is loading', () => {
     createView();
-    screen.getByLabelText('Image loading');
+    expect(
+      screen.getByRole('progressbar', { name: 'Image loading' })
+    ).toBeVisible();
+    expect(
+      screen.getByRole('progressbar', { name: 'Image fetching' })
+    ).toBeVisible();
   });
 
   it('reset view button is visible and interactable', async () => {
-    const user = userEvent.setup();
     createView();
 
     await user.click(screen.getByRole('button', { name: 'Reset View' }));
   });
 
   it('dispatches updateWindow when new thumbnail is clicked', async () => {
-    const user = userEvent.setup();
     const { store } = createView();
 
     // wait for thumbnails to load
-    await waitForElementToBeRemoved(() => screen.queryByRole('progressbar'), {
-      timeout: 5000,
-    });
+    await waitForElementToBeRemoved(
+      () => screen.queryByRole('progressbar', { name: 'Image loading' }),
+      {
+        timeout: 5000,
+      }
+    );
 
     const images = await screen.findAllByRole('img');
     await user.click(images[1]);
@@ -133,31 +216,39 @@ describe('Image Window component', () => {
     });
   });
 
-  it('dispatches updateWindow when new thumbnail is clicked (with bit depth)', async () => {
-    if (testImageConfig.type === 'image') {
-      testImageConfig.bitDepth = 16;
-    }
+  it('dispatches updateWindow when new thumbnail is clicked (with new bit depth & frame count)', async () => {
+    testImageConfig = {
+      ...testImageConfig,
+      channelName: 'CHANNEL_EFGHIX',
+      type: 'image_series',
+      recordId: '13',
+      bitDepth: 16,
+      frameCount: 20,
+      frameIndex: 0,
+    };
     const user = userEvent.setup();
     const { store } = createView();
 
     // wait for thumbnails to load
-    await waitForElementToBeRemoved(() => screen.queryByRole('progressbar'), {
-      timeout: 5000,
-    });
+    await waitForElementToBeRemoved(
+      () => screen.queryByRole('progressbar', { name: 'Image loading' }),
+      {
+        timeout: 5000,
+      }
+    );
 
-    const images = await screen.findAllByRole('img');
-    await user.click(images[2]);
+    const image_series_thumbnails = await screen.findAllByRole('img', {
+      name: /image_series/,
+    });
+    await user.click(image_series_thumbnails[1]);
 
     expect(store.getState().windows).toStrictEqual({
       '1': {
-        id: '1',
-        open: true,
-        type: 'image',
-        channelName: 'CHANNEL_BCDEF',
-        recordId: '6',
-        title: 'Image CHANNEL_BCDEF 6',
+        ...testImageConfig,
+        recordId: '14',
         bitDepth: 8,
-        ...DEFAULT_WINDOW_VARS,
+        frameCount: 10,
+        title: 'Image CHANNEL_EFGHIX 14',
       },
     });
   });

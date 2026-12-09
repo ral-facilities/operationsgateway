@@ -257,10 +257,15 @@ export const constructColumnDefs = (
               metadata?.channel_dtype === 'image_series'
                 ? metadata.bit_depth
                 : undefined;
-            const { thumbnail, frames } = getValue<{
-              thumbnail: string;
-              frames: number;
-            }>();
+            const value = getValue<
+              | {
+                  thumbnail: string;
+                  frames: number;
+                }
+              | undefined
+            >();
+            const thumbnail = value?.thumbnail;
+            const frames = value?.frames;
             return (
               <Badge
                 badgeContent={frames}

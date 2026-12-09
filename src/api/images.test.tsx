@@ -14,6 +14,8 @@ import {
   useFloatImage,
   useImage,
   useImageCrosshair,
+  useImageSeriesCrosshair,
+  useImageSeriesFrame,
 } from './images';
 
 describe('images api functions', () => {
@@ -245,6 +247,149 @@ describe('images api functions', () => {
       expect(new URL(request.url).searchParams).toEqual(params);
     });
   });
+
+  describe('useImageSeriesFrame', () => {
+    let params: URLSearchParams;
+
+    beforeEach(() => {
+      params = new URLSearchParams();
+    });
+
+    it('sends request to fetch original image and returns successful response', async () => {
+      const pendingRequest = waitForRequest(
+        'GET',
+        '/image-series/1/TEST/frames/0'
+      );
+
+      const { result } = renderHook(
+        () => useImageSeriesFrame('1', 'TEST', 0, true),
+        {
+          wrapper: hooksWrapperWithProviders(),
+        }
+      );
+
+      await waitFor(
+        () => {
+          expect(result.current.isSuccess).toBeTruthy();
+        },
+        { timeout: 5000 }
+      );
+
+      const request = await pendingRequest;
+
+      params.set('original_image', 'true');
+
+      expect(result.current.data).toContain('blob:');
+      expect(new URL(request.url).searchParams).toEqual(params);
+    });
+
+    it('sends request to fetch original image with empty false colour params and returns successful response', async () => {
+      const pendingRequest = waitForRequest(
+        'GET',
+        '/image-series/1/TEST/frames/1'
+      );
+
+      const { result } = renderHook(
+        () => useImageSeriesFrame('1', 'TEST', 1, true, {}),
+        {
+          wrapper: hooksWrapperWithProviders(),
+        }
+      );
+
+      await waitFor(
+        () => {
+          expect(result.current.isSuccess).toBeTruthy();
+        },
+        { timeout: 5000 }
+      );
+
+      const request = await pendingRequest;
+
+      params.set('original_image', 'true');
+
+      expect(result.current.data).toContain('blob:');
+      expect(new URL(request.url).searchParams).toEqual(params);
+    });
+
+    it('sends request to fetch false colour image and returns successful response', async () => {
+      const pendingRequest = waitForRequest(
+        'GET',
+        '/image-series/1/TEST/frames/0'
+      );
+
+      const { result } = renderHook(
+        () =>
+          useImageSeriesFrame('1', 'TEST', 0, true, {
+            colourMap: 'red',
+            lowerLevel: 5,
+            upperLevel: 200,
+          }),
+        {
+          wrapper: hooksWrapperWithProviders(),
+        }
+      );
+
+      await waitFor(
+        () => {
+          expect(result.current.isSuccess).toBeTruthy();
+        },
+        { timeout: 5000 }
+      );
+
+      const request = await pendingRequest;
+
+      params.set('colourmap_name', 'red');
+      params.set('lower_level', '5');
+      params.set('upper_level', '200');
+
+      expect(result.current.data).toContain('blob:');
+      expect(new URL(request.url).searchParams).toEqual(params);
+    });
+
+    it('sends request to fetch false colour image with bit depth and returns successful response', async () => {
+      const pendingRequest = waitForRequest(
+        'GET',
+        '/image-series/1/TEST/frames/0'
+      );
+
+      const { result } = renderHook(
+        () =>
+          useImageSeriesFrame(
+            '1',
+            'TEST',
+            0,
+            true,
+            {
+              colourMap: 'red',
+              lowerLevel: 5,
+              upperLevel: 200,
+            },
+            12
+          ),
+        {
+          wrapper: hooksWrapperWithProviders(),
+        }
+      );
+
+      await waitFor(
+        () => {
+          expect(result.current.isSuccess).toBeTruthy();
+        },
+        { timeout: 5000 }
+      );
+
+      const request = await pendingRequest;
+
+      params.set('colourmap_name', 'red');
+      params.set('lower_level', '5');
+      params.set('upper_level', '200');
+      params.set('limit_bit_depth', '12');
+
+      expect(result.current.data).toContain('blob:');
+      expect(new URL(request.url).searchParams).toEqual(params);
+    });
+  });
+
   describe('useColourBar', () => {
     let params: URLSearchParams;
 
@@ -303,7 +448,6 @@ describe('images api functions', () => {
 
   describe('useImageCrosshair', () => {
     let params: URLSearchParams;
-
     let state: RootState;
 
     beforeEach(() => {
@@ -376,5 +520,53 @@ describe('images api functions', () => {
     it.todo(
       'sends axios request to fetch crosshair info and throws an appropriate error on failure'
     );
+  });
+
+  describe('useImageCrosshair', () => {
+    let params: URLSearchParams;
+
+    beforeEach(() => {
+      params = new URLSearchParams();
+    });
+
+    it('sends request to fetch crosshair info for centroid and returns successful response', async () => {
+      const { result } = renderHook(
+        () => useImageSeriesCrosshair('1', 'TEST', 0, undefined, true),
+        {
+          wrapper: hooksWrapperWithProviders(),
+        }
+      );
+
+      await waitFor(() => {
+        expect(result.current.isSuccess).toBeTruthy();
+      });
+
+      expect(result.current.data).toEqual(imageCrosshairJson);
+    });
+
+    it('sends request to fetch crosshair info for a function with position set and returns successful response', async () => {
+      const pendingRequest = waitForRequest(
+        'GET',
+        '/image-series/1/TEST/frames/2/crosshair'
+      );
+
+      const { result } = renderHook(
+        () => useImageSeriesCrosshair('1', 'TEST', 2, { x: 1, y: 2 }, true),
+        {
+          wrapper: hooksWrapperWithProviders(),
+        }
+      );
+
+      await waitFor(() => {
+        expect(result.current.isSuccess).toBeTruthy();
+      });
+
+      const request = await pendingRequest;
+
+      params.set('position', '[1,2]');
+
+      expect(result.current.data).toEqual(imageCrosshairJson);
+      expect(new URL(request.url).searchParams).toEqual(params);
+    });
   });
 });

@@ -592,4 +592,21 @@ export const handlers = [
 
     return HttpResponse.json(imageCrosshairJson, { status: 200 });
   }),
+  http.get(
+    '/image-series/:recordId/:channelName/frames/:frameIndex/crosshair',
+    async ({ request }) => {
+      const url = new URL(request.url);
+      const position = url.searchParams.get('position');
+
+      // if position is null, then return the "centroid" we have in the mock data
+      // otherwise, the position is given to us via the position param
+      if (position) {
+        const positionArr = JSON.parse(position);
+        imageCrosshairJson.column.position = positionArr[0];
+        imageCrosshairJson.row.position = positionArr[1];
+      }
+
+      return HttpResponse.json(imageCrosshairJson, { status: 200 });
+    }
+  ),
 ];

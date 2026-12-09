@@ -70,7 +70,11 @@ const ImageWindow = (props: ImageWindowProps) => {
     { x: number; y: number } | undefined
   >(undefined);
 
-  const { data: imageData, isLoading: imageLoadingStatus } = useImage(
+  const {
+    data: imageData,
+    isLoading: imageLoadingStatus,
+    isFetching: isImageFetching,
+  } = useImage(
     recordId,
     channelName,
     imageConfig.type === 'image',
@@ -82,27 +86,33 @@ const ImageWindow = (props: ImageWindowProps) => {
     bitDepth
   );
 
-  const { data: floatImageData, isLoading: floatImageLoadingStatus } =
-    useFloatImage(
-      recordId,
-      channelName,
-      colourMap,
-      imageConfig.type === 'float_image'
-    );
+  const {
+    data: floatImageData,
+    isLoading: floatImageLoadingStatus,
+    isFetching: isFloatImageFetching,
+  } = useFloatImage(
+    recordId,
+    channelName,
+    colourMap,
+    imageConfig.type === 'float_image'
+  );
 
-  const { data: imageSeriesData, isLoading: imageSeriesLoadingStatus } =
-    useImageSeriesFrame(
-      recordId,
-      channelName,
-      frameIndex,
-      imageConfig.type === 'image_series',
-      {
-        colourMap: colourMap,
-        lowerLevel: lowerLevel,
-        upperLevel: upperLevel,
-      },
-      bitDepth
-    );
+  const {
+    data: imageSeriesData,
+    isLoading: imageSeriesLoadingStatus,
+    isFetching: isImageSeriesFetching,
+  } = useImageSeriesFrame(
+    recordId,
+    channelName,
+    frameIndex,
+    imageConfig.type === 'image_series',
+    {
+      colourMap: colourMap,
+      lowerLevel: lowerLevel,
+      upperLevel: upperLevel,
+    },
+    bitDepth
+  );
 
   // Set the values accordingly
   const image =
@@ -117,6 +127,12 @@ const ImageWindow = (props: ImageWindowProps) => {
       : imageConfig.type === 'float_image'
         ? floatImageLoadingStatus
         : imageSeriesLoadingStatus;
+  const imageFetching =
+    imageConfig.type === 'image'
+      ? isImageFetching
+      : imageConfig.type === 'float_image'
+        ? isFloatImageFetching
+        : isImageSeriesFetching;
 
   const { data: imageCrosshairData } = useImageCrosshair(
     recordId,
@@ -252,14 +268,7 @@ const ImageWindow = (props: ImageWindowProps) => {
           size="auto"
           spacing={1}
         >
-          <Grid
-            container
-            justifyContent={
-              imageConfig.type === 'image_series' ? 'space-between' : 'flex-end'
-            }
-            direction="row"
-            mt={1}
-          >
+          <Grid container direction="row" mt={1}>
             {imageConfig.type === 'image_series' && (
               <Grid>
                 <ButtonGroup
@@ -271,6 +280,7 @@ const ImageWindow = (props: ImageWindowProps) => {
                     onClick={() => updateImageConfig(undefined, undefined, 0)}
                     disabled={frameIndex === 0}
                     size="small"
+                    aria-label="Go to first frame"
                   >
                     <SkipPrevious fontSize="small" />
                   </IconButton>
@@ -280,6 +290,7 @@ const ImageWindow = (props: ImageWindowProps) => {
                     }
                     disabled={frameIndex === 0}
                     size="small"
+                    aria-label="Previous frame"
                   >
                     <NavigateBefore fontSize="small" />
                   </IconButton>
@@ -323,6 +334,7 @@ const ImageWindow = (props: ImageWindowProps) => {
                     }
                     disabled={frameIndex === frameCount - 1}
                     size="small"
+                    aria-label="Next frame"
                   >
                     <NavigateNext fontSize="small" />
                   </IconButton>
@@ -332,13 +344,31 @@ const ImageWindow = (props: ImageWindowProps) => {
                     }
                     disabled={frameIndex === frameCount - 1}
                     size="small"
+                    aria-label="Go to last frame"
                   >
                     <SkipNext fontSize="small" />
                   </IconButton>
                 </ButtonGroup>
               </Grid>
             )}
-            <Grid container alignSelf="center" wrap="nowrap">
+            {imageFetching && (
+              <Grid>
+                <CircularProgress
+                  id="image-fetching-indicator"
+                  aria-label="Image fetching"
+                  sx={{
+                    maxHeight: imageButtonsHeight,
+                    maxWidth: imageButtonsHeight,
+                  }}
+                />
+              </Grid>
+            )}
+            <Grid
+              container
+              alignSelf="center"
+              wrap="nowrap"
+              sx={{ marginLeft: 'auto' }}
+            >
               <ImageButtons data={image} title={title} resetView={resetView} />
             </Grid>
           </Grid>

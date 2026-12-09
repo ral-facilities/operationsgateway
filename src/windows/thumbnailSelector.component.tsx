@@ -31,6 +31,7 @@ interface ThumbnailSelectorProps {
   changeWindowConfig: (
     recordId: string,
     bitDepth?: number,
+    frameIndex?: number,
     frameCount?: number
   ) => void;
 }
@@ -83,9 +84,14 @@ const ThumbnailSelector = (props: ThumbnailSelectorProps) => {
               <ListItemButton
                 key={thumbnailRecord._id}
                 selected={thumbnailRecord._id === recordId}
-                onClick={() =>
-                  changeWindowConfig(thumbnailRecord._id, bitDepth, frameCount)
-                }
+                onClick={() => {
+                  changeWindowConfig(
+                    thumbnailRecord._id,
+                    bitDepth,
+                    undefined,
+                    frameCount
+                  );
+                }}
               >
                 <Tooltip
                   title={`Timestamp: ${renderTimestamp(
