@@ -179,17 +179,18 @@ export const browserHandlers = [
                   context.globalCompositeOperation = 'source-over';
                 }
 
-                // set composite mode
-                context.globalCompositeOperation = 'color';
-
                 // draw color
-                if (originalImage) context.fillStyle = '#000';
-                else if (colourmap) {
-                  setFillStyleFromColourMap(context, colourmap);
-                } else if (preferredColourMap) {
-                  setFillStyleFromColourMap(context, preferredColourMap);
+                if (originalImage || colourmap || preferredColourMap) {
+                  // set composite mode
+                  context.globalCompositeOperation = 'color';
+                  if (originalImage) context.fillStyle = '#000';
+                  else if (colourmap) {
+                    setFillStyleFromColourMap(context, colourmap);
+                  } else if (preferredColourMap) {
+                    setFillStyleFromColourMap(context, preferredColourMap);
+                  }
+                  context.fillRect(0, 0, canvas.width, canvas.height);
                 }
-                context.fillRect(0, 0, canvas.width, canvas.height);
 
                 canvas.toBlob(async (blob) => {
                   if (blob) {
