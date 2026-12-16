@@ -333,4 +333,23 @@ describe('FunctionsDialog', () => {
     ]);
     expect(onClose).toHaveBeenCalled();
   });
+
+  it('does not allow user to use non-allowed channel types with functions', async () => {
+    const state = {
+      ...getInitialState(),
+    };
+
+    createView(state);
+
+    const expressionInput = screen.getByLabelText('Expression');
+
+    await user.type(expressionInput, 'Channel_EF');
+
+    expect(
+      await screen.findByRole('listbox', { name: 'Expression' })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('option', { name: 'Channel_EFGHIX' })
+    ).not.toBeInTheDocument();
+  });
 });
