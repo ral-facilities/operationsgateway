@@ -30,6 +30,7 @@ const ExportChannelColumn = (props: ExportChannelColumnProps) => {
         Scalars: false,
         Strings: false,
         Images: channelInfo.type === 'image',
+        'Image Series': channelInfo.type === 'image_series',
         'Float Images': channelInfo.type === 'float_image',
         'Waveform CSVs': channelInfo.type === 'waveform',
         'Waveform Images': false,

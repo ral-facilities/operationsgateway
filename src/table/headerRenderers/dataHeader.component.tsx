@@ -25,6 +25,7 @@ import {
   FullChannelMetadata,
   isChannelMetadataFloatImage,
   isChannelMetadataImage,
+  isChannelMetadataImageSeries,
   isChannelMetadataScalar,
   isChannelMetadataVector,
   isChannelMetadataWaveform,
@@ -87,7 +88,8 @@ const ColumnMenu = (props: ColumnMenuProps): React.ReactElement => {
     (isChannelMetadataWaveform(channelInfo) ||
       isChannelMetadataImage(channelInfo) ||
       isChannelMetadataFloatImage(channelInfo) ||
-      isChannelMetadataVector(channelInfo));
+      isChannelMetadataVector(channelInfo) ||
+      isChannelMetadataImageSeries(channelInfo));
   return (
     <div>
       <IconButton

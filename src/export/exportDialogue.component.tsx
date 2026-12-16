@@ -33,6 +33,7 @@ const convertDataTypesToExportOptions = (
   if (dataTypes.includes('scalar')) dataToExport.Scalars = true;
   if (dataTypes.includes('string')) dataToExport.Strings = true;
   if (dataTypes.includes('image')) dataToExport.Images = false;
+  if (dataTypes.includes('image_series')) dataToExport['Image Series'] = false;
   if (dataTypes.includes('float_image')) dataToExport['Float Images'] = false;
   if (dataTypes.includes('waveform')) {
     dataToExport['Waveform CSVs'] = false;
