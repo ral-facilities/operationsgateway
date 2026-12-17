@@ -110,14 +110,17 @@ const FunctionsDialog = (props: FunctionsDialogProps) => {
 
   const { data: channels } = useChannels({
     select: (channels) => {
-      return channels.map(
-        (channel) =>
-          ({
+      return channels.reduce((result: FunctionToken[], channel) => {
+        // exclude any channel types that can't be used with functions here
+        if (channel.type !== 'image_series') {
+          result.push({
             type: 'channel',
             value: channel.systemName,
             label: channel?.name ?? channel.systemName,
-          }) as FunctionToken
-      );
+          } satisfies FunctionToken as FunctionToken);
+        }
+        return result;
+      }, []);
     },
   });
 

@@ -2,7 +2,7 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { DEFAULT_WINDOW_VARS, WindowConfig } from '../../app.types';
 import { RootState } from '../store';
 
-type WindowType = 'image' | 'trace' | 'float_image' | 'vector';
+type WindowType = 'image' | 'trace' | 'float_image' | 'vector' | 'image_series';
 
 interface BaseWindowConfig extends WindowConfig {
   type: WindowType;
@@ -17,6 +17,13 @@ interface ImageWindow extends BaseWindowConfig {
 
 interface FloatImageWindow extends BaseWindowConfig {
   type: 'float_image';
+}
+
+interface ImageSeriesWindow extends BaseWindowConfig {
+  type: 'image_series';
+  frameIndex: number;
+  frameCount: number;
+  bitDepth?: number;
 }
 
 interface TraceWindow extends BaseWindowConfig {
@@ -35,7 +42,8 @@ export type WindowConfigType =
   | ImageWindow
   | TraceWindow
   | FloatImageWindow
-  | VectorWindow;
+  | VectorWindow
+  | ImageSeriesWindow;
 
 // Define a type for the slice state
 interface WindowState {
@@ -82,6 +90,7 @@ export const windowSlice = createSlice({
         channelName: string;
         bitDepth?: number;
         isFloat?: boolean;
+        frameCount?: number;
       }>
     ) => {
       const {
@@ -89,9 +98,10 @@ export const windowSlice = createSlice({
         channelName,
         bitDepth,
         isFloat = false,
+        frameCount,
       } = action.payload;
       const id = crypto.randomUUID();
-      state[id] = {
+      const baseImageWindow = {
         id: id,
         open: true,
         type: isFloat ? 'float_image' : 'image',
@@ -100,7 +110,17 @@ export const windowSlice = createSlice({
         bitDepth,
         title: `Image ${channelName} ${recordId}`,
         ...DEFAULT_WINDOW_VARS,
-      };
+      } satisfies ImageWindow | FloatImageWindow;
+      if (typeof frameCount !== 'undefined') {
+        state[id] = {
+          ...baseImageWindow,
+          type: 'image_series',
+          frameCount,
+          frameIndex: 0,
+        } satisfies ImageSeriesWindow;
+      } else {
+        state[id] = baseImageWindow;
+      }
     },
     openVectorWindow: (
       state,
@@ -146,7 +166,10 @@ export const selectTraceWindows = createSelector(selectWindows, (windows) =>
 );
 export const selectImageWindows = createSelector(selectWindows, (windows) =>
   Object.values(windows).filter(
-    (windows) => windows.type === 'image' || windows.type === 'float_image'
+    (windows) =>
+      windows.type === 'image' ||
+      windows.type === 'float_image' ||
+      windows.type === 'image_series'
   )
 );
 export const selectVectorWindows = createSelector(selectWindows, (windows) =>

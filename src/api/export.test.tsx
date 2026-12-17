@@ -84,6 +84,7 @@ describe('useExportData', () => {
           Scalars: true,
           Strings: true,
           Images: false,
+          'Image Series': false,
           'Float Images': false,
           'Waveform CSVs': true,
           'Waveform Images': false,
@@ -126,6 +127,7 @@ describe('useExportData', () => {
     params.append('export_scalars', 'true');
     params.append('export_strings', 'true');
     params.append('export_images', 'false');
+    params.append('export_image_series', 'false');
     params.append('export_float_images', 'false');
     params.append('export_waveform_csvs', 'true');
     params.append('export_waveform_images', 'false');
@@ -177,6 +179,7 @@ describe('useExportData', () => {
           Scalars: true,
           Strings: true,
           Images: true,
+          'Image Series': true,
           'Float Images': false,
           'Waveform CSVs': true,
           'Waveform Images': true,
@@ -224,6 +227,7 @@ describe('useExportData', () => {
     params.append('export_scalars', 'true');
     params.append('export_strings', 'true');
     params.append('export_images', 'true');
+    params.append('export_image_series', 'true');
     params.append('export_float_images', 'false');
     params.append('export_waveform_csvs', 'true');
     params.append('export_waveform_images', 'true');
@@ -236,7 +240,7 @@ describe('useExportData', () => {
     });
 
     expect(mockLink.href).toContain('blob:');
-    expect(mockLink.download).toEqual('scstimwcwivcdownload.csv');
+    expect(mockLink.download).toEqual('scstimiswcwivcdownload.csv');
     expect(mockLink.style.display).toEqual('none');
 
     expect(mockLinkClick).toHaveBeenCalled();
@@ -291,6 +295,7 @@ describe('useExportData', () => {
     params.append('export_scalars', 'false');
     params.append('export_strings', 'false');
     params.append('export_images', 'false');
+    params.append('export_image_series', 'false');
     params.append('export_float_images', 'false');
     params.append('export_waveform_csvs', 'false');
     params.append('export_waveform_images', 'false');
@@ -325,6 +330,7 @@ describe('useExportData', () => {
           Scalars: false,
           Strings: false,
           Images: true,
+          'Image Series': false,
           'Float Images': false,
           'Waveform CSVs': false,
           'Waveform Images': true,
@@ -364,6 +370,7 @@ describe('useExportData', () => {
     params.append('export_scalars', 'false');
     params.append('export_strings', 'false');
     params.append('export_images', 'true');
+    params.append('export_image_series', 'false');
     params.append('export_float_images', 'false');
     params.append('export_waveform_csvs', 'false');
     params.append('export_waveform_images', 'true');
@@ -398,6 +405,7 @@ describe('useExportData', () => {
           Scalars: true,
           Strings: true,
           Images: false,
+          'Image Series': false,
           'Float Images': false,
           'Waveform CSVs': false,
           'Waveform Images': false,
@@ -441,6 +449,7 @@ describe('useExportData', () => {
     params.append('export_scalars', 'true');
     params.append('export_strings', 'true');
     params.append('export_images', 'false');
+    params.append('export_image_series', 'false');
     params.append('export_float_images', 'false');
     params.append('export_waveform_csvs', 'false');
     params.append('export_waveform_images', 'false');
@@ -477,6 +486,7 @@ describe('useExportData', () => {
           Scalars: true,
           Strings: false,
           Images: false,
+          'Image Series': false,
           'Float Images': false,
           'Waveform CSVs': false,
           'Waveform Images': false,
@@ -518,6 +528,7 @@ describe('useExportData', () => {
     params.append('export_scalars', 'true');
     params.append('export_strings', 'false');
     params.append('export_images', 'false');
+    params.append('export_image_series', 'false');
     params.append('export_float_images', 'false');
     params.append('export_waveform_csvs', 'false');
     params.append('export_waveform_images', 'false');

@@ -65,6 +65,7 @@ describe('ExportChannelColumn', () => {
         Scalars: false,
         Strings: false,
         Images: true,
+        'Image Series': false,
         'Float Images': false,
         'Waveform CSVs': false,
         'Waveform Images': false,
@@ -89,6 +90,7 @@ describe('ExportChannelColumn', () => {
         Scalars: false,
         Strings: false,
         Images: false,
+        'Image Series': false,
         'Float Images': true,
         'Waveform CSVs': false,
         'Waveform Images': false,
@@ -113,6 +115,7 @@ describe('ExportChannelColumn', () => {
         Scalars: false,
         Strings: false,
         Images: false,
+        'Image Series': false,
         'Float Images': false,
         'Waveform CSVs': true,
         'Waveform Images': false,
@@ -137,10 +140,36 @@ describe('ExportChannelColumn', () => {
         Scalars: false,
         Strings: false,
         Images: false,
+        'Image Series': false,
         'Float Images': false,
         'Waveform CSVs': false,
         'Waveform Images': false,
         'Vector CSVs': true,
+        'Vector Images': false,
+      },
+      selectedColumn: 'TEST-IMAGE',
+    });
+
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('handles export click for image series type', async () => {
+    props.channelInfo.type = 'image_series';
+    createView();
+
+    const exportButton = screen.getByText('Export');
+    await user.click(exportButton);
+    expect(exportData).toHaveBeenCalledWith({
+      exportType: 'All Rows',
+      dataToExport: {
+        Scalars: false,
+        Strings: false,
+        Images: false,
+        'Image Series': true,
+        'Float Images': false,
+        'Waveform CSVs': false,
+        'Waveform Images': false,
+        'Vector CSVs': false,
         'Vector Images': false,
       },
       selectedColumn: 'TEST-IMAGE',

@@ -83,6 +83,7 @@ describe('ExportDialogue', () => {
         Scalars: true,
         Strings: true,
         Images: false,
+        'Image Series': false,
         'Float Images': false,
         'Waveform CSVs': false,
         'Waveform Images': false,

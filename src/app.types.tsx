@@ -77,6 +77,12 @@ export interface WaveformMetadata {
   y_units?: string;
 }
 
+export interface ImageSeriesMetadata {
+  channel_dtype: 'image_series';
+  bit_depth?: number;
+  frame_rate_hz?: number;
+}
+
 export interface RecordMetadata {
   epac_ops_data_version: string;
   timestamp: string;
@@ -92,6 +98,7 @@ export const DATATYPES = [
   'float_image',
   'vector',
   'string',
+  'image_series',
 ] as const;
 
 export type DataType = (typeof DATATYPES)[number];
@@ -136,13 +143,18 @@ export interface FullWaveformChannelMetadata extends FullCommonChannelMetadata {
   y_units?: string;
 }
 
+export interface FullImageSeriesChannelMetadata extends FullCommonChannelMetadata {
+  type: 'image_series';
+}
+
 export type FullChannelMetadata =
   | FullScalarChannelMetadata
   | FullImageChannelMetadata
   | FullWaveformChannelMetadata
   | FullFloatImageChannelMetadata
   | FullVectorChannelMetadata
-  | FullStringChannelMetadata;
+  | FullStringChannelMetadata
+  | FullImageSeriesChannelMetadata;
 
 // Type guards because TS can't deal with nested discriminated unions
 export const isChannelMetadataScalar = (
@@ -163,6 +175,9 @@ export const isChannelMetadataVector = (
 export const isChannelMetadataWaveform = (
   c: FullChannelMetadata
 ): c is FullWaveformChannelMetadata => c.type === 'waveform';
+export const isChannelMetadataImageSeries = (
+  c: FullChannelMetadata
+): c is FullImageSeriesChannelMetadata => c.type === 'image_series';
 
 export type ChannelMetadata =
   | ScalarMetadata
@@ -170,7 +185,8 @@ export type ChannelMetadata =
   | WaveformMetadata
   | FloatImageMetadata
   | VectorMetadata
-  | StringMetadata;
+  | StringMetadata
+  | ImageSeriesMetadata;
 
 export interface ScalarChannel {
   metadata: ScalarMetadata;
@@ -206,13 +222,20 @@ export interface WaveformChannel {
   thumbnail: string;
 }
 
+export interface ImageSeriesChannel {
+  metadata: ImageSeriesMetadata;
+  shape: [frames: number, height: number, width: number];
+  thumbnail: string;
+}
+
 export type Channel =
   | ScalarChannel
   | ImageChannel
   | WaveformChannel
   | FloatImageChannel
   | VectorChannel
-  | StringChannel;
+  | StringChannel
+  | ImageSeriesChannel;
 
 // Type guards because TS can't deal with nested discriminated unions
 export const isChannelScalar = (c: Channel | undefined): c is ScalarChannel =>
@@ -229,6 +252,9 @@ export const isChannelVector = (c: Channel | undefined): c is VectorChannel =>
 export const isChannelWaveform = (
   c: Channel | undefined
 ): c is WaveformChannel => c?.metadata?.channel_dtype === 'waveform';
+export const isChannelImageSeries = (
+  c: Channel | undefined
+): c is ImageSeriesChannel => c?.metadata?.channel_dtype === 'image_series';
 
 export interface Waveform {
   x: number[];

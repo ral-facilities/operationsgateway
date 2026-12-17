@@ -139,6 +139,101 @@ export const browserHandlers = [
       });
     }
   }),
+  http.get(
+    '/image-series/:recordId/:channelName/frames/:frameIndex',
+    async ({ request, params }) => {
+      const frameIndex = parseInt(params.frameIndex as string);
+      const url = new URL(request.url);
+      const originalImage = url.searchParams.get('original_image');
+      const colourmap = url.searchParams.get('colourmap_name');
+      const useInverseImage = colourmap?.endsWith('_r');
+      const imageToFetch = useInverseImage ? image_reverse : image;
+      const imageResponse = await fetch(imageToFetch);
+
+      // do some basic canvas manip to emulate original images/different false colour maps
+      if (
+        originalImage ||
+        colourmap ||
+        preferredColourMap ||
+        frameIndex !== 0
+      ) {
+        const imageUrl = window.URL.createObjectURL(await imageResponse.blob());
+        const canvas = window.document.createElement('canvas');
+        const context = canvas.getContext('2d');
+
+        const result = await new Promise<HttpResponse<DefaultBodyType>>(
+          (resolve, reject) => {
+            const img = new Image();
+            img.onload = function () {
+              canvas.width = img.width;
+              canvas.height = img.height;
+
+              if (context) {
+                // draw image
+                context.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                // shift image to denote different frames
+                if (frameIndex !== 0) {
+                  context.globalCompositeOperation = 'copy';
+                  context.drawImage(context.canvas, frameIndex, frameIndex);
+                  // reset back to normal for subsequent operations.
+                  context.globalCompositeOperation = 'source-over';
+                }
+
+                // draw color
+                if (originalImage || colourmap || preferredColourMap) {
+                  // set composite mode
+                  context.globalCompositeOperation = 'color';
+                  if (originalImage) context.fillStyle = '#000';
+                  else if (colourmap) {
+                    setFillStyleFromColourMap(context, colourmap);
+                  } else if (preferredColourMap) {
+                    setFillStyleFromColourMap(context, preferredColourMap);
+                  }
+                  context.fillRect(0, 0, canvas.width, canvas.height);
+                }
+
+                canvas.toBlob(async (blob) => {
+                  if (blob) {
+                    const arrayBuffer = await blob.arrayBuffer();
+
+                    resolve(
+                      new HttpResponse(arrayBuffer, {
+                        headers: {
+                          'Content-Length': arrayBuffer.byteLength.toString(),
+                          'Content-Type': 'image/png',
+                        },
+                        status: 200,
+                      })
+                    );
+                  } else {
+                    reject(new HttpResponse(null, { status: 500 }));
+                  }
+                });
+              } else {
+                reject(new HttpResponse(null, { status: 500 }));
+              }
+            };
+            img.onerror = reject;
+            img.src = imageUrl;
+          }
+        );
+
+        return result;
+      } else {
+        // Convert png image to "ArrayBuffer".
+        const imageBuffer = await imageResponse.arrayBuffer();
+
+        return new HttpResponse(imageBuffer, {
+          headers: {
+            'Content-Length': imageBuffer.byteLength.toString(),
+            'Content-Type': 'image/png',
+          },
+          status: 200,
+        });
+      }
+    }
+  ),
   http.get('/images/float/:recordId/:channelName', async ({ request }) => {
     const url = new URL(request.url);
     const colourmap = url.searchParams.get('colourmap_name');

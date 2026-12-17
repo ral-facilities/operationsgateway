@@ -39,6 +39,15 @@ describe('Thumbnail selector component', () => {
     expect(view.asFragment()).toMatchSnapshot();
   });
 
+  it('renders list of image series thumbnails and pagination controls', async () => {
+    channelName = 'CHANNEL_EFGHIX';
+    const view = createView();
+
+    await screen.findAllByRole('img');
+
+    expect(view.asFragment()).toMatchSnapshot();
+  });
+
   it('renders correctly when loading', () => {
     const view = createView();
     expect(view.asFragment()).toMatchSnapshot();
@@ -70,7 +79,12 @@ describe('Thumbnail selector component', () => {
 
     await user.click(thumbnails[0]);
 
-    expect(changeWindowConfig).toHaveBeenCalledWith('4', 12);
+    expect(changeWindowConfig).toHaveBeenCalledWith(
+      '4',
+      12,
+      undefined,
+      undefined
+    );
   });
 
   it('clicking on a thumbnail calls changeWindowConfig (waveform)', async () => {
@@ -83,7 +97,30 @@ describe('Thumbnail selector component', () => {
 
     await user.click(thumbnails[0]);
 
-    expect(changeWindowConfig).toHaveBeenCalledWith('7', undefined);
+    expect(changeWindowConfig).toHaveBeenCalledWith(
+      '7',
+      undefined,
+      undefined,
+      undefined
+    );
+  });
+
+  it('clicking on a thumbnail calls changeWindowConfig (image_series)', async () => {
+    channelName = 'CHANNEL_EFGHIX';
+    recordId = '13';
+    const user = userEvent.setup();
+
+    createView();
+    const thumbnails = await screen.findAllByRole('img');
+
+    await user.click(thumbnails[0]);
+
+    expect(changeWindowConfig).toHaveBeenCalledWith(
+      '13',
+      undefined,
+      undefined,
+      10
+    );
   });
 
   it('allows selection of 100 results when max shots is not 50', async () => {

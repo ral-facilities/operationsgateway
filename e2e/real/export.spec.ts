@@ -322,3 +322,83 @@ test('should be able to export a float image channel', async ({ page }) => {
     '20230605080300_CM-202-CVC-WFS.zip'
   );
 });
+
+test('should be able to export an image_series channel', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByLabel('from, date-time input').fill('2026-10-07 00:00');
+  await page.getByLabel('to, date-time input').fill('2026-10-08 00:00');
+
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+
+  // add channels
+  await page.getByRole('button', { name: 'Data channels' }).click();
+
+  await page
+    .getByRole('combobox', { name: 'Search data channels' })
+    .fill('series');
+
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+
+  await page.getByRole('button', { name: 'Add this channel' }).click();
+  await page.getByRole('button', { name: 'Add Channels' }).click();
+
+  await page
+    .getByRole('button', {
+      name: 'TEST_IMAGE_SERIES menu',
+    })
+    .click();
+
+  await page.getByRole('menuitem', { name: 'Export' }).click();
+
+  const downloadPromise = page.waitForEvent('download');
+
+  await page.getByRole('button', { name: 'Export' }).click();
+
+  await expect(page.getByText('Generating export data...')).toBeVisible();
+
+  const downloadedCSV = await downloadPromise;
+  expect(downloadedCSV.suggestedFilename()).toBe(
+    '20261007133738_TEST_IMAGE_SERIES.zip'
+  );
+});
+
+test('should be able to export an image_series channel via the export dialogue', async ({
+  page,
+}) => {
+  await page.goto('/');
+
+  await page.getByLabel('from, date-time input').fill('2026-10-07 00:00');
+  await page.getByLabel('to, date-time input').fill('2026-10-08 00:00');
+
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+
+  // add channels
+  await page.getByRole('button', { name: 'Data channels' }).click();
+
+  await page
+    .getByRole('combobox', { name: 'Search data channels' })
+    .fill('series');
+
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+
+  await page.getByRole('button', { name: 'Add this channel' }).click();
+  await page.getByRole('button', { name: 'Add Channels' }).click();
+
+  // export
+
+  await page.getByRole('button', { name: 'Export' }).click();
+
+  await expect(page.getByRole('dialog', { name: 'Export Data' })).toBeVisible();
+
+  await page.getByRole('checkbox', { name: 'Image Series' }).check();
+
+  const downloadPromise = page.waitForEvent('download');
+
+  await page.getByRole('button', { name: 'Export' }).click();
+
+  const downloadedCSV = await downloadPromise;
+  expect(downloadedCSV.suggestedFilename()).toBe('20261007133738.zip');
+});

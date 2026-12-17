@@ -29,6 +29,22 @@ export const serverHandlers = [
       status: 200,
     });
   }),
+  http.get(
+    '/image-series/:recordId/:channelName/frames/:frameIndex',
+    async () => {
+      // Read the image from the file system using the "fs" module.
+      const imageBlob = await fs.openAsBlob(
+        path.resolve(__dirname, './float_image.png')
+      );
+
+      return new HttpResponse(imageBlob, {
+        headers: {
+          'Content-Type': 'image/png',
+        },
+        status: 200,
+      });
+    }
+  ),
   http.get('/images/colour_bar', async () => {
     // Read the image from the file system using the "fs" module.
     const imageBlob = await fs.openAsBlob(

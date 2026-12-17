@@ -51,6 +51,11 @@
       "path": "/Channels/2",
       "type": "image"
     },
+    "CHANNEL_EFGHIX": {
+      "name": "Channel_EFGHIX",
+      "path": "/Channels/2",
+      "type": "image_series"
+    },
     "CHANNEL_FGHIJ": {
       "name": "Channel_FGHIJ",
       "path": "/Channels/2",

@@ -12,6 +12,7 @@ export interface DataToExport {
   Scalars?: boolean;
   Strings?: boolean;
   Images?: boolean;
+  'Image Series'?: boolean;
   'Float Images'?: boolean;
   'Waveform CSVs'?: boolean;
   'Waveform Images'?: boolean;
@@ -64,6 +65,10 @@ export const exportData = async (
     queryParams.append(
       'export_images',
       JSON.stringify(dataToExport['Images'] ?? false)
+    );
+    queryParams.append(
+      'export_image_series',
+      JSON.stringify(dataToExport['Image Series'] ?? false)
     );
     queryParams.append(
       'export_float_images',

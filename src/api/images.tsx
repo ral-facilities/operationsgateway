@@ -78,6 +78,42 @@ export const fetchFloatImage = async (
     });
 };
 
+export const fetchImageSeriesFrame = async (
+  recordId: string,
+  channelName: string,
+  frameIndex: number,
+  falseColourParams?: FalseColourParams,
+  limitBitDepth?: number
+): Promise<string> => {
+  const params = new URLSearchParams();
+
+  if (falseColourParams) {
+    const { colourMap, lowerLevel, upperLevel } = falseColourParams;
+
+    if (typeof colourMap !== 'undefined')
+      params.set('colourmap_name', colourMap);
+    if (typeof lowerLevel !== 'undefined')
+      params.set('lower_level', lowerLevel.toString());
+    if (typeof upperLevel !== 'undefined')
+      params.set('upper_level', upperLevel.toString());
+  }
+
+  if (!falseColourParams || params.toString().length === 0)
+    params.set('original_image', 'true');
+
+  if (typeof limitBitDepth === 'number')
+    params.set('limit_bit_depth', limitBitDepth.toString());
+
+  return ogApi
+    .get(`/image-series/${recordId}/${channelName}/frames/${frameIndex}`, {
+      params,
+      responseType: 'blob',
+    })
+    .then((response) => {
+      return URL.createObjectURL(response.data);
+    });
+};
+
 export const fetchColourBar = async (
   falseColourParams: FalseColourParams,
   limitBitDepth?: number
@@ -136,6 +172,28 @@ export const fetchCrosshair = async (
     .get(`/images/${recordId}/${channelName}/crosshair`, {
       params,
     })
+    .then((response) => {
+      return response.data;
+    });
+};
+
+export const fetchImageSeriesCrosshair = async (
+  recordId: string,
+  channelName: string,
+  frameIndex: number,
+  position?: { x: number; y: number }
+): Promise<CrosshairResponse> => {
+  const params = new URLSearchParams();
+
+  if (position) params.set('position', `[${position.x},${position.y}]`);
+
+  return ogApi
+    .get(
+      `/image-series/${recordId}/${channelName}/frames/${frameIndex}/crosshair`,
+      {
+        params,
+      }
+    )
     .then((response) => {
       return response.data;
     });
@@ -232,5 +290,58 @@ export const useFloatImage = (
     enabled,
     // set to display old image whilst new one is loading
     placeholderData: keepPreviousData,
+  });
+};
+
+export const useImageSeriesFrame = (
+  recordId: string,
+  channelName: string,
+  frameIndex: number,
+  enabled: boolean,
+  falseColourParams?: FalseColourParams,
+  limitBitDepth?: number
+): UseQueryResult<string, AxiosError> => {
+  return useQuery({
+    queryKey: [
+      'images',
+      recordId,
+      channelName,
+      frameIndex,
+      falseColourParams,
+      limitBitDepth,
+    ],
+    queryFn: () => {
+      return fetchImageSeriesFrame(
+        recordId,
+        channelName,
+        frameIndex,
+        falseColourParams,
+        limitBitDepth
+      );
+    },
+    enabled,
+    // set to display old image whilst new one is loading
+    placeholderData: keepPreviousData,
+  });
+};
+
+export const useImageSeriesCrosshair = (
+  recordId: string,
+  channelName: string,
+  frameIndex: number,
+  position: { x: number; y: number } | undefined,
+  enabled: boolean
+): UseQueryResult<CrosshairResponse, AxiosError> => {
+  return useQuery({
+    queryKey: ['imageCrosshair', recordId, channelName, position, frameIndex],
+    queryFn: () => {
+      return fetchImageSeriesCrosshair(
+        recordId,
+        channelName,
+        frameIndex,
+        position
+      );
+    },
+    enabled,
   });
 };

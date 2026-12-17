@@ -428,7 +428,7 @@ export const handlers = [
     );
     const arrBuffer = uintarr.buffer;
 
-    const testString = `${url.searchParams.get('export_scalars') === 'true' ? 'sc' : ''}${url.searchParams.get('export_strings') === 'true' ? 'st' : ''}${url.searchParams.get('export_images') === 'true' ? 'im' : ''}${url.searchParams.get('export_float_images') === 'true' ? 'fl' : ''}${url.searchParams.get('export_waveform_csvs') === 'true' ? 'wc' : ''}${url.searchParams.get('export_waveform_images') === 'true' ? 'wi' : ''}${url.searchParams.get('export_vector_csvs') === 'true' ? 'vc' : ''}${url.searchParams.get('export_vector_images') === 'true' ? 'vi' : ''}`;
+    const testString = `${url.searchParams.get('export_scalars') === 'true' ? 'sc' : ''}${url.searchParams.get('export_strings') === 'true' ? 'st' : ''}${url.searchParams.get('export_images') === 'true' ? 'im' : ''}${url.searchParams.get('export_image_series') === 'true' ? 'is' : ''}${url.searchParams.get('export_float_images') === 'true' ? 'fl' : ''}${url.searchParams.get('export_waveform_csvs') === 'true' ? 'wc' : ''}${url.searchParams.get('export_waveform_images') === 'true' ? 'wi' : ''}${url.searchParams.get('export_vector_csvs') === 'true' ? 'vc' : ''}${url.searchParams.get('export_vector_images') === 'true' ? 'vi' : ''}`;
     return new HttpResponse(arrBuffer, {
       headers: {
         'Content-Type': 'text/plain',
@@ -593,4 +593,21 @@ export const handlers = [
 
     return HttpResponse.json(imageCrosshairJson, { status: 200 });
   }),
+  http.get(
+    '/image-series/:recordId/:channelName/frames/:frameIndex/crosshair',
+    async ({ request }) => {
+      const url = new URL(request.url);
+      const position = url.searchParams.get('position');
+
+      // if position is null, then return the "centroid" we have in the mock data
+      // otherwise, the position is given to us via the position param
+      if (position) {
+        const positionArr = JSON.parse(position);
+        imageCrosshairJson.column.position = positionArr[0];
+        imageCrosshairJson.row.position = positionArr[1];
+      }
+
+      return HttpResponse.json(imageCrosshairJson, { status: 200 });
+    }
+  ),
 ];
