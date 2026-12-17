@@ -392,7 +392,7 @@ describe('Record Table', () => {
     });
 
     act(() => {
-      // Channel_BCDEFX is a image channel
+      // Channel_BCDEFX is a float_image channel
       store.dispatch(selectColumn('CHANNEL_BCDEFX'));
     });
 
@@ -417,7 +417,7 @@ describe('Record Table', () => {
     });
   });
 
-  it('opens image window when a vector thumbnail is clicked', async () => {
+  it('opens vector window when a vector thumbnail is clicked', async () => {
     const user = userEvent.setup();
     const { store } = createView();
 
@@ -426,7 +426,7 @@ describe('Record Table', () => {
     });
 
     act(() => {
-      // Channel_BCDEFX is a image channel
+      // CHANNEL_CDEFGX is a vector channel
       store.dispatch(selectColumn('CHANNEL_CDEFGX'));
     });
 
@@ -469,6 +469,42 @@ describe('Record Table', () => {
           'label19',
           'label20',
         ],
+        ...DEFAULT_WINDOW_VARS,
+      },
+    });
+  });
+
+  it('opens image window when a vector thumbnail is clicked', async () => {
+    const user = userEvent.setup();
+    const { store } = createView();
+
+    await waitForElementToBeRemoved(() => screen.queryByRole('progressbar'), {
+      timeout: 5000,
+    });
+
+    act(() => {
+      // Channel_EFGHIX is an image_series channel
+      store.dispatch(selectColumn('CHANNEL_EFGHIX'));
+    });
+
+    await user.click(
+      (
+        await screen.findAllByAltText('Channel_EFGHIX image_series', {
+          exact: false,
+        })
+      )[0]
+    );
+
+    expect(store.getState().windows).toEqual({
+      [uuidCount]: {
+        id: `${uuidCount}`,
+        open: true,
+        type: 'image_series',
+        frameCount: 10,
+        frameIndex: 0,
+        recordId: '13',
+        channelName: 'CHANNEL_EFGHIX',
+        title: 'Image CHANNEL_EFGHIX 13',
         ...DEFAULT_WINDOW_VARS,
       },
     });
