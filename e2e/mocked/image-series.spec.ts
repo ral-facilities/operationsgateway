@@ -197,7 +197,7 @@ test('user can change image via clicking on a thumbnail', async ({ page }) => {
     const responseBlob = await response.blob();
     const url = window.URL.createObjectURL(responseBlob);
 
-    msw.worker.use(
+    msw.network.use(
       msw.http.get(
         '/image-series/:recordId/:channelName/frames/:frameIndex',
         async () => {
