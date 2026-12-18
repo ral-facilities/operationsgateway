@@ -34,6 +34,7 @@ export interface FavouriteFilterDialogueProps {
   selectedFavouriteFilter?: FavouriteFilter;
   tokenisedFavouriteFilters: Token[];
   existingFavouriteFilterNames: string[];
+  includeArrayOps?: boolean;
 }
 
 interface FavouriteFilterTokenised {
@@ -55,6 +56,7 @@ const FavouriteFilterDialogue = (props: FavouriteFilterDialogueProps) => {
     selectedFavouriteFilter,
     tokenisedFavouriteFilters,
     existingFavouriteFilterNames,
+    includeArrayOps,
   } = props;
   const [favouriteFilter, setFavouriteFilter] =
     React.useState<FavouriteFilterTokenised>({ name: '', filter: [] });
@@ -243,11 +245,12 @@ const FavouriteFilterDialogue = (props: FavouriteFilterDialogueProps) => {
                 error={favouriteFilterError.filter}
                 setError={handleChangeError}
                 updateInputIndex={updateInputIndex.current}
+                includeArrayOps={includeArrayOps}
               />
             </Grid>
           </Grid>
           <Divider orientation="vertical" flexItem sx={{ mx: 1 }} />
-          <FilterPageHelp />
+          <FilterPageHelp includeArrayOps={includeArrayOps} />
         </Grid>
       </DialogContent>
       <DialogActions>

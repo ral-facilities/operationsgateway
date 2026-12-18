@@ -10,11 +10,14 @@ import React from 'react';
 import {
   FullChannelMetadata,
   FullScalarChannelMetadata,
+  FullStringArrayChannelMetadata,
+  FullStringChannelMetadata,
   isChannelMetadataFloatImage,
   isChannelMetadataImage,
   isChannelMetadataImageSeries,
   isChannelMetadataScalar,
   isChannelMetadataString,
+  isChannelMetadataStringArray,
   isChannelMetadataVector,
   isChannelMetadataWaveform,
   RecordRow,
@@ -47,10 +50,13 @@ interface ChannelsEndpoint {
 }
 
 // This metadata is always present in every record
-export const staticChannels: Record<
-  typeof timeChannelName | 'shotnum' | 'active_area' | 'active_experiment',
-  FullChannelMetadata
-> = {
+export const staticChannels: {
+  [timeChannelName]: FullScalarChannelMetadata;
+  shotnum: FullScalarChannelMetadata | FullStringChannelMetadata;
+  active_area: FullStringChannelMetadata;
+  active_experiment: FullStringChannelMetadata;
+  tags?: FullStringArrayChannelMetadata;
+} = {
   [timeChannelName]: {
     systemName: timeChannelName,
     name: 'Time',
@@ -193,6 +199,13 @@ export const constructColumnDefs = (
           case isChannelMetadataString(channel): {
             return (
               <React.Fragment>{getValue<string | undefined>()}</React.Fragment>
+            );
+          }
+          case isChannelMetadataStringArray(channel): {
+            return (
+              <React.Fragment>
+                {getValue<string[] | undefined>()?.join(', ')}
+              </React.Fragment>
             );
           }
           case isChannelMetadataWaveform(channel): {

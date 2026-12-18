@@ -21,6 +21,7 @@ interface FilterInputProps {
   flashingFilterValue?: string;
   readOnly?: boolean;
   updateInputIndex?: number;
+  includeArrayOps?: boolean;
 }
 
 export const useClickHandler = (props: {
@@ -330,19 +331,20 @@ const FilterInput = (props: FilterInputProps) => {
     readOnly,
     favouriteFilter,
     updateInputIndex,
+    includeArrayOps,
   } = props;
 
   const autocompleteOptions = React.useMemo(() => {
     const groupedOptions = [
-      ...favouriteFilter.map((option) => ({
-        ...option,
-      })),
-      ...operators.map((option) => ({ ...option })),
-      ...channels.map((option) => ({ ...option })),
+      ...favouriteFilter,
+      ...operators.filter((option) =>
+        includeArrayOps === true ? true : option.type !== 'arrayop'
+      ),
+      ...channels,
     ];
 
     return groupedOptions;
-  }, [channels, favouriteFilter]);
+  }, [channels, favouriteFilter, includeArrayOps]);
 
   const [inputValue, setInputValue] = React.useState<string>('');
   // on load, set input position to the end

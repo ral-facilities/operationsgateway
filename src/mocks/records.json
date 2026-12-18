@@ -5,7 +5,8 @@
       "shotnum": 1,
       "timestamp": "2022-01-01T00:00:00",
       "epac_ops_data_version": "1.0",
-      "active_area": "ea1"
+      "active_area": "ea1",
+      "tags": []
     },
     "channels": {
       "CHANNEL_ABCDE": {
@@ -28,7 +29,8 @@
       "shotnum": 2,
       "timestamp": "2022-01-02T00:00:00",
       "epac_ops_data_version": "1.0",
-      "active_area": "ea1"
+      "active_area": "ea1",
+      "tags": ["failed"]
     },
     "channels": {
       "CHANNEL_ABCDE": {
@@ -45,7 +47,8 @@
       "shotnum": 3,
       "timestamp": "2022-01-03T00:00:00",
       "epac_ops_data_version": "1.0",
-      "active_area": "ea1"
+      "active_area": "ea1",
+      "tags": ["tripped"]
     },
     "channels": {
       "CHANNEL_ABCDE": {
@@ -62,7 +65,8 @@
       "shotnum": 4,
       "timestamp": "2022-01-04T00:00:00",
       "epac_ops_data_version": "1.0",
-      "active_area": "ea2"
+      "active_area": "ea2",
+      "tags": ["failed", "tripped"]
     },
     "channels": {
       "CHANNEL_BCDEF": {

@@ -53,6 +53,7 @@ export interface OperationsGatewaySettings {
   presetTimeframes?: TimeframeRange[];
   exportTypes?: DataType[];
   disableRefreshControls?: boolean;
+  enableTags: boolean;
 }
 
 export let settings: Promise<OperationsGatewaySettings | void>;

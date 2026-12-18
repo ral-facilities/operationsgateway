@@ -26,7 +26,10 @@ import { useFavouriteFilters } from '../api/favouriteFilters';
 import { useIncomingRecordCount } from '../api/records';
 import { FavouriteFilter, timeChannelName } from '../app.types';
 import { useAppDispatch, useAppSelector } from '../state/hooks';
-import { selectRecordLimitWarning } from '../state/slices/configSlice';
+import {
+  selectEnableTagsConfig,
+  selectRecordLimitWarning,
+} from '../state/slices/configSlice';
 import {
   changeAppliedFilters,
   selectAppliedFilters,
@@ -92,7 +95,7 @@ export const Body = (props: React.ComponentProps<typeof Typography>) => (
   </Typography>
 );
 
-export const FilterPageHelp = () => {
+export const FilterPageHelp = (props: { includeArrayOps?: boolean }) => {
   const helpPageOperators = [
     '=',
     '!=',
@@ -107,6 +110,7 @@ export const FilterPageHelp = () => {
     'not',
     '(',
     ')',
+    ...(props.includeArrayOps ? ['in', 'all'] : []),
   ];
   return (
     <Grid size="grow">
@@ -194,6 +198,7 @@ const FilterDialogue = (props: FilterDialogueProps) => {
   const appliedFilters = useAppSelector(selectAppliedFilters);
   // we need searchParams so we can check for past queries before showing the warning message
   const searchParams = useAppSelector(selectSearchParams);
+  const tagsEnabled = useAppSelector(selectEnableTagsConfig);
   const [filters, setFilters] = React.useState<Token[][]>(appliedFilters);
   const [errors, setErrors] = React.useState<(string | undefined)[]>(
     appliedFilters.map(() => undefined)
@@ -237,7 +242,10 @@ const FilterDialogue = (props: FilterDialogueProps) => {
       return channels
         .filter(
           (channel) =>
-            channel.type === 'scalar' && channel.systemName !== timeChannelName
+            (channel.type === 'scalar' &&
+              channel.systemName !== timeChannelName) ||
+            channel.type === 'string' ||
+            channel.type === 'string[]'
         )
         .map(
           (channel) =>
@@ -467,6 +475,7 @@ const FilterDialogue = (props: FilterDialogueProps) => {
                           error={errors[index]}
                           setError={handleChangeError(index)}
                           flashingFilterValue={flashingFilterValue}
+                          includeArrayOps={tagsEnabled}
                         />
                       </Grid>
                       <Grid size={0.6} mt={0.5}>
@@ -519,7 +528,7 @@ const FilterDialogue = (props: FilterDialogueProps) => {
                   </Grid>
                 </Grid>
                 <Divider orientation="vertical" flexItem sx={{ mx: 1 }} />
-                <FilterPageHelp />
+                <FilterPageHelp includeArrayOps={tagsEnabled} />
               </Grid>
             </TabPanel>
 
@@ -646,6 +655,7 @@ const FilterDialogue = (props: FilterDialogueProps) => {
               channels={channels ?? []}
               tokenisedFavouriteFilters={tokenisedFavouriteFilters}
               existingFavouriteFilterNames={existingFavouriteFilterNames}
+              includeArrayOps={tagsEnabled}
             />
           </Grid>
         </Grid>

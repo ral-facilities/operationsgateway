@@ -246,6 +246,7 @@ export const useRecordsPaginated = (): UseQueryResult<
           shotnum: record.metadata.shotnum,
           active_area: record.metadata.active_area,
           active_experiment: record.metadata.active_experiment,
+          tags: record.metadata.tags,
           channelMetadata: {},
         };
 

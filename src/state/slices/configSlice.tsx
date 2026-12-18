@@ -41,6 +41,7 @@ interface ConfigState {
   presetTimeframes: TimeframeRange[];
   exportTypes: DataType[];
   disableRefreshControls?: boolean;
+  enableTags?: boolean;
 }
 
 // Define the initial state using that type
@@ -66,6 +67,7 @@ export const initialState: ConfigState = {
     { value: 7, timescale: 'days' },
   ],
   exportTypes: [...DATATYPES],
+  enableTags: false,
 };
 
 export const configSlice = createSlice({
@@ -134,6 +136,9 @@ export const configSlice = createSlice({
     ) => {
       state.disableRefreshControls = action.payload;
     },
+    loadEnableTagsSetting: (state, action: PayloadAction<boolean>) => {
+      state.enableTags = action.payload;
+    },
   },
 });
 
@@ -152,6 +157,7 @@ export const {
   loadPresetTimeframesSetting,
   loadExportTypesSetting,
   loadDisableRefreshControlsSetting,
+  loadEnableTagsSetting,
 } = configSlice.actions;
 
 export const selectUrls = (state: RootState) => state.config.urls;
@@ -202,6 +208,8 @@ export const selectExportTypesConfig = (state: RootState) =>
   state.config.exportTypes;
 export const selectDisableRefreshControlsConfig = (state: RootState) =>
   state.config.disableRefreshControls;
+export const selectEnableTagsConfig = (state: RootState) =>
+  state.config.enableTags;
 
 // Defining a thunk
 export const configureApp = () => async (dispatch: AppDispatch) => {
@@ -271,6 +279,18 @@ export const configureApp = () => async (dispatch: AppDispatch) => {
           settingsResult['disableRefreshControls']
         )
       );
+    }
+
+    if (settingsResult['enableTags'] !== undefined) {
+      dispatch(loadEnableTagsSetting(settingsResult['enableTags']));
+      if (settingsResult.enableTags) {
+        staticChannels['tags'] = {
+          systemName: 'tags',
+          name: 'Tags',
+          type: 'string[]',
+          path: '/system',
+        };
+      }
     }
 
     dispatch(settingsLoaded());

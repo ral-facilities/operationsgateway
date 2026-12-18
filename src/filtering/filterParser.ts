@@ -11,7 +11,8 @@ type TokenType =
   | 'closeparen'
   | 'channel'
   | 'favouriteFilter'
-  | 'unaryop';
+  | 'unaryop'
+  | 'arrayop';
 
 export interface Token {
   type: TokenType;
@@ -85,6 +86,16 @@ export const operators: Token[] = [
     value: 'is null',
     label: 'is null',
   },
+  {
+    type: 'arrayop',
+    value: 'in',
+    label: 'in',
+  },
+  {
+    type: 'arrayop',
+    value: 'all',
+    label: 'all',
+  },
 ];
 
 /**
@@ -93,7 +104,11 @@ export const operators: Token[] = [
  * @returns string with the corresponding MongoDB operator
  */
 const convertOperator = (opToken: Token): string => {
-  if (opToken.type !== 'compop' && opToken.type !== 'unaryop') {
+  if (
+    opToken.type !== 'compop' &&
+    opToken.type !== 'unaryop' &&
+    opToken.type !== 'arrayop'
+  ) {
     throw new ParserError(`Error converting operator ${opToken.value}`);
   } else {
     if (opToken.value === '=' || opToken.value === 'is null') {
@@ -113,6 +128,12 @@ const convertOperator = (opToken: Token): string => {
     }
     if (opToken.value === '>=') {
       return 'gte';
+    }
+    if (opToken.value === 'all') {
+      return 'all';
+    }
+    if (opToken.value === 'in') {
+      return 'in';
     } else {
       throw new ParserError(`Error converting operator ${opToken.value}`);
     }
@@ -239,7 +260,7 @@ class Predicate {
     } else {
       throw new ParserError('Missing operand');
     }
-    this.op = input.consume(['compop', 'unaryop']) as Token;
+    this.op = input.consume(['compop', 'unaryop', 'arrayop']) as Token;
     if (this.op.type === 'compop') {
       token = input.peek(0);
       if (token !== null) {
@@ -248,14 +269,49 @@ class Predicate {
           this.channelComp = true;
           input.consume();
         } else if (token.type === 'string') {
-          // remove quotes
-          this.param2 = token.value.replaceAll('"', '').replaceAll("'", '');
+          // convert single quotes to double quotes
+          this.param2 = token.value.replaceAll("'", '"');
           input.consume();
         } else if (token.type === 'number') {
           this.param2 = Number(token.value);
           input.consume();
         } else {
           throw new ParserError(`Unexpected: ${token.value}`);
+        }
+      } else {
+        throw new ParserError('Missing operand');
+      }
+    } else if (this.op.type === 'arrayop') {
+      token = input.peek(0);
+      if (token !== null) {
+        if (token.type === 'openparen') {
+          input.consume();
+          let noclosedparen = true;
+          while (noclosedparen) {
+            token = input.peek(0);
+            if (token !== null) {
+              if (token.type === 'closeparen') {
+                noclosedparen = false;
+                input.consume();
+              } else if (token.type === 'string') {
+                // convert single quotes to double quotes
+                const value = token.value.replaceAll("'", '"');
+                if (typeof this.param2 === 'undefined') this.param2 = value;
+                else {
+                  this.param2 = `${this.param2}, ${value}`;
+                }
+                input.consume();
+              } else {
+                throw new ParserError(
+                  `Unexpected: ${token.value}, expected a string or closed parenthesis`
+                );
+              }
+            } else {
+              throw new ParserError('Missing closed parenthesis');
+            }
+          }
+        } else {
+          throw new ParserError(`Missing open parenthesis`);
         }
       } else {
         throw new ParserError('Missing operand');
@@ -274,16 +330,18 @@ class Predicate {
           this.op
         )}":["$${this.param1}","$${this.param2}"]}${this.not ? '}' : ''}}`;
       } else {
-        const param2 =
-          typeof this.param2 === 'string' ? `"${this.param2}"` : this.param2;
         s = `{"${this.param1}":${
           this.not ? '{"$not":' : ''
-        }{"$${convertOperator(this.op)}":${param2}}${this.not ? '}' : ''}}`;
+        }{"$${convertOperator(this.op)}":${this.param2}}${this.not ? '}' : ''}}`;
       }
     } else if (this.param1 && this.op && this.op.type === 'unaryop') {
       s = `{"${this.param1}":${this.not ? '{"$not":' : ''}{"$${convertOperator(
         this.op
       )}":null}${this.not ? '}' : ''}}`;
+    } else if (this.param1 && this.op && this.op.type === 'arrayop') {
+      s = `{"${this.param1}":${
+        this.not ? '{"$not":' : ''
+      }{"$${convertOperator(this.op)}":[${this.param2}]}${this.not ? '}' : ''}}`;
     }
     return s;
   }

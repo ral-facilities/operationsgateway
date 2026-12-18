@@ -40,5 +40,6 @@
       "order": 1
     }
   ],
+  "enableTags": false,
   "pluginHost": "http://localhost:3000"
 }

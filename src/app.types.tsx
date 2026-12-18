@@ -89,6 +89,7 @@ export interface RecordMetadata {
   active_area: string;
   shotnum?: ShotNumType;
   active_experiment?: string;
+  tags?: string[];
 }
 
 export const DATATYPES = [
@@ -101,7 +102,7 @@ export const DATATYPES = [
   'image_series',
 ] as const;
 
-export type DataType = (typeof DATATYPES)[number];
+export type DataType = (typeof DATATYPES)[number] | 'string[]';
 
 export interface FullCommonChannelMetadata {
   systemName: string;
@@ -121,6 +122,10 @@ export interface FullScalarChannelMetadata extends FullCommonChannelMetadata {
 
 export interface FullStringChannelMetadata extends FullCommonChannelMetadata {
   type: 'string';
+}
+
+export interface FullStringArrayChannelMetadata extends FullCommonChannelMetadata {
+  type: 'string[]';
 }
 
 export interface FullImageChannelMetadata extends FullCommonChannelMetadata {
@@ -154,7 +159,8 @@ export type FullChannelMetadata =
   | FullFloatImageChannelMetadata
   | FullVectorChannelMetadata
   | FullStringChannelMetadata
-  | FullImageSeriesChannelMetadata;
+  | FullImageSeriesChannelMetadata
+  | FullStringArrayChannelMetadata;
 
 // Type guards because TS can't deal with nested discriminated unions
 export const isChannelMetadataScalar = (
@@ -163,6 +169,9 @@ export const isChannelMetadataScalar = (
 export const isChannelMetadataString = (
   c: FullChannelMetadata
 ): c is FullStringChannelMetadata => c.type === 'string';
+export const isChannelMetadataStringArray = (
+  c: FullChannelMetadata
+): c is FullStringChannelMetadata => c.type === 'string[]';
 export const isChannelMetadataImage = (
   c: FullChannelMetadata
 ): c is FullImageChannelMetadata => c.type === 'image';
