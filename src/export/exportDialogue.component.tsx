@@ -57,20 +57,28 @@ const ExportDialogue = (props: ExportDialogueProps) => {
     React.useState('All Rows');
   const [selectedExportContent, setSelectedExportContent] =
     React.useState<DataToExport>(convertDataTypesToExportOptions(exportTypes));
+  const [exportAsHDF, setExportAsHDF] = React.useState(false);
 
   const handleExportClick = React.useCallback(
     () =>
       exportChannels({
         exportType: selectedExportType,
         dataToExport: selectedExportContent,
+        exportAsHDF,
       }).catch((error: AxiosError) => {
         handleOG_APIError(error);
       }),
-    [exportChannels, selectedExportContent, selectedExportType]
+    [exportChannels, selectedExportContent, exportAsHDF, selectedExportType]
   );
 
   const handleRowChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSelectedExportType(event.target.value);
+  };
+
+  const handleExportAsHDFChange = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    setExportAsHDF(event.target.checked);
   };
 
   const handleContentChange = React.useCallback(
@@ -92,7 +100,7 @@ const ExportDialogue = (props: ExportDialogueProps) => {
           <RadioGroup
             value={selectedExportType}
             onChange={handleRowChange}
-            name="radio-buttons-group"
+            name="row-radio-buttons-group"
             sx={{ mb: 3 }}
           >
             {radioLabels.map((label) => (
@@ -105,6 +113,18 @@ const ExportDialogue = (props: ExportDialogueProps) => {
               />
             ))}
           </RadioGroup>
+          <Divider />
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={exportAsHDF}
+                value={'HDF'}
+                color="primary"
+                onChange={handleExportAsHDFChange}
+              />
+            }
+            label={'Export as HDF'}
+          />
           <Divider />
           <FormGroup sx={{ mt: 1 }} onChange={handleContentChange}>
             <FormLabel>Content:</FormLabel>

@@ -32,7 +32,8 @@ export const exportData = async (
   projection?: string[],
   dataToExport?: DataToExport,
   selectedRows?: string[],
-  selectedColumn?: string
+  selectedColumn?: string,
+  exportAsHDF?: boolean
 ): Promise<void> => {
   let skip: string | undefined = undefined;
   let limit: string | undefined = undefined;
@@ -92,6 +93,10 @@ export const exportData = async (
     );
   }
 
+  if (exportAsHDF) {
+    queryParams.append('export_hdf', JSON.stringify(true));
+  }
+
   const response = await ogApi.get(`/export`, {
     params: queryParams,
     responseType: 'blob',
@@ -116,6 +121,7 @@ export const useExportData = (): UseMutationResult<
     exportType: string;
     dataToExport: DataToExport;
     selectedColumn?: string;
+    exportAsHDF?: boolean;
   }
 > => {
   const selectedRows = useAppSelector(selectSelectedRows);
@@ -132,8 +138,9 @@ export const useExportData = (): UseMutationResult<
       exportType: string;
       dataToExport: DataToExport;
       selectedColumn?: string;
+      exportAsHDF?: boolean;
     }) => {
-      const { exportType, dataToExport, selectedColumn } = params;
+      const { exportType, dataToExport, selectedColumn, exportAsHDF } = params;
       const startIndex =
         exportType === 'Visible Rows' ? page * resultsPerPage : 0;
       const stopIndex =
@@ -152,7 +159,8 @@ export const useExportData = (): UseMutationResult<
         projection,
         dataToExport,
         exportType === 'Selected Rows' ? selectedRows : undefined,
-        selectedColumn
+        selectedColumn,
+        exportAsHDF
       );
     },
     onError: (error) => {

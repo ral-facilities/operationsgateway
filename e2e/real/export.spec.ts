@@ -43,7 +43,7 @@ test('should be able to export a CSV of scalar and string info for all rows', as
   );
 });
 
-test('should be able to export a CSV of images and waveforms for selected rows', async ({
+test('should be able to export a HDF file of images and waveforms for selected rows', async ({
   page,
 }) => {
   await page.goto('/');
@@ -89,6 +89,8 @@ test('should be able to export a CSV of images and waveforms for selected rows',
 
   await page.getByRole('radio', { name: 'Selected Rows' }).check();
 
+  await page.getByRole('checkbox', { name: 'Export as HDF' }).check();
+
   await page.getByRole('checkbox', { name: 'Images', exact: true }).check();
   await page.getByRole('checkbox', { name: 'Waveform CSVs' }).check();
   await page.getByRole('checkbox', { name: 'Waveform Images' }).check();
@@ -101,7 +103,7 @@ test('should be able to export a CSV of images and waveforms for selected rows',
 
   const downloadedCSV = await downloadPromise;
   expect(downloadedCSV.suggestedFilename()).toBe(
-    '20230605080000_to_20230605080300.zip'
+    '20230605080000_to_20230605080300.h5'
   );
 
   await expect(page.getByText('Generating export data...')).not.toBeVisible();

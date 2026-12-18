@@ -43,6 +43,21 @@ describe('ExportDialogue', () => {
     expect(allRowsRadio.checked).toBe(false);
   });
 
+  it('handles export as HDF change', async () => {
+    renderComponentWithProviders(
+      <ExportDialogue open={true} onClose={() => {}} />
+    );
+    const checkbox = screen.getByRole('checkbox', {
+      name: 'Export as HDF',
+    }) as HTMLInputElement;
+
+    expect(checkbox.checked).toBe(false);
+
+    await user.click(checkbox);
+
+    expect(checkbox.checked).toBe(true);
+  });
+
   it('handles content change', async () => {
     renderComponentWithProviders(
       <ExportDialogue open={true} onClose={() => {}} />
@@ -90,6 +105,7 @@ describe('ExportDialogue', () => {
         'Vector CSVs': false,
         'Vector Images': false,
       },
+      exportAsHDF: false,
     });
 
     expect(screen.getByText('Generating export data...')).toBeVisible();
@@ -116,6 +132,7 @@ describe('ExportDialogue', () => {
     expect(exportData).toHaveBeenCalledWith({
       exportType: 'All Rows',
       dataToExport: {},
+      exportAsHDF: false,
     });
 
     expect(screen.getByText('Generating export data...')).toBeVisible();
