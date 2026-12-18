@@ -432,7 +432,7 @@ export const handlers = [
     return new HttpResponse(arrBuffer, {
       headers: {
         'Content-Type': 'text/plain',
-        'Content-Disposition': `attachment; filename="${testString}download.csv"`,
+        'Content-Disposition': `attachment; filename="${testString}download.${url.searchParams.get('export_hdf') === 'true' ? 'h5' : 'csv'}"`,
       },
       status: 200,
     });

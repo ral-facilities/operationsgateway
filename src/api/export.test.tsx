@@ -147,7 +147,7 @@ describe('useExportData', () => {
     expect(mockLinkRemove).toHaveBeenCalled();
   });
 
-  it('sends axios request to export selected rows and returns successful response (with functions)', async () => {
+  it('sends axios request to export selected rows and returns successful response (with functions) (as HDF)', async () => {
     const { result } = renderHook(() => useExportData(), {
       wrapper: hooksWrapperWithProviders({
         ...state,
@@ -186,6 +186,7 @@ describe('useExportData', () => {
           'Vector CSVs': true,
           'Vector Images': false,
         },
+        exportAsHDF: true,
       });
     });
 
@@ -233,6 +234,7 @@ describe('useExportData', () => {
     params.append('export_waveform_images', 'true');
     params.append('export_vector_csvs', 'true');
     params.append('export_vector_images', 'false');
+    params.append('export_hdf', 'true');
 
     expect(axiosGetSpy).toHaveBeenCalledWith('/export', {
       params,
@@ -240,7 +242,7 @@ describe('useExportData', () => {
     });
 
     expect(mockLink.href).toContain('blob:');
-    expect(mockLink.download).toEqual('scstimiswcwivcdownload.csv');
+    expect(mockLink.download).toEqual('scstimiswcwivcdownload.h5');
     expect(mockLink.style.display).toEqual('none');
 
     expect(mockLinkClick).toHaveBeenCalled();
